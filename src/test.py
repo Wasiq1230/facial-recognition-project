@@ -55,6 +55,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="models/semi.pt")
     ap.add_argument("--pairs", type=int, default=3000)
+    ap.add_argument("--gallery", type=int, default=1, help="enrolled images per person")
     args = ap.parse_args()
 
     model, ck = load_model(args.model)
@@ -62,12 +63,12 @@ def main():
     th = ck["threshold"]  # chosen on the validation set, not on test
     print(f"Model: {args.model} | threshold (from val): {th:.3f}")
 
-    people = json.loads(Path("results/split.json").read_text())["test"]
-    files = {n: sorted((FACES / n).glob("*.jpg")) for n in people}
+    split = json.loads(Path("results/split.json").read_text())
+    people, val_people = split["test"], split["val"]
+    files = {n: sorted((FACES / n).glob("*.jpg")) for n in people + val_people}
     multi = [n for n in people if len(files[n]) >= 2]
-    single = [n for n in people if len(files[n]) == 1]
 
-    all_files = [f for n in people for f in files[n]]
+    all_files = [f for n in people + val_people for f in files[n]]
     emb = dict(zip(all_files, embed(model, all_files)))
     dist = lambda a, b: float(np.linalg.norm(emb[a] - emb[b]))
 
@@ -119,24 +120,34 @@ def main():
     show_pairs(bad_same + bad_diff, "Wrong: top = same person (rejected), bottom = different (accepted)", OUT / f"wrong_{tag}.png")
 
     # ---------- 2. Identification with a gallery and "Unknown" ----------
-    gallery = {n: files[n][0] for n in multi}          # 1 enrolled image per known person
-    probes = [(f, n) for n in multi for f in files[n][1:]]       # known people
-    probes += [(files[n][0], "Unknown") for n in single]          # people not in the gallery
-    G = np.stack([emb[gallery[n]] for n in multi])
-    P = np.stack([emb[f] for f, _ in probes])
-    D = cdist(P, G)
-    nearest = D.argmin(1)
-    dmin = D.min(1)
-    pred = [multi[i] if m <= th else "Unknown" for i, m in zip(nearest, dmin)]
-    truth = [t for _, t in probes]
+    def probe_setup(names):
+        g = args.gallery
+        known = [n for n in names if len(files[n]) > g]
+        strangers = [n for n in names if len(files[n]) == 1]
+        G = np.stack([np.mean([emb[f] for f in files[n][:g]], axis=0) for n in known])
+        G /= np.linalg.norm(G, axis=1, keepdims=True)  # class centroid of the enrolled images
+        probes = [(f, n) for n in known for f in files[n][g:]]
+        probes += [(files[n][0], "Unknown") for n in strangers]
+        P = np.stack([emb[f] for f, _ in probes])
+        D = cdist(P, G)
+        truth = np.array([t for _, t in probes])
+        return known, truth, D.argmin(1), D.min(1)
 
-    known = [i for i, t in enumerate(truth) if t != "Unknown"]
-    unk = [i for i, t in enumerate(truth) if t == "Unknown"]
-    rank1 = np.mean([multi[nearest[i]] == truth[i] for i in known])
-    known_acc = np.mean([pred[i] == truth[i] for i in known])
-    unk_acc = np.mean([pred[i] == "Unknown" for i in unk])
-    print(f"[Identification] gallery {len(multi)} people | known probes {len(known)} | unknown probes {len(unk)}")
+    def open_set(known, truth, nearest, dmin, t):
+        is_known = truth != "Unknown"
+        right = (np.array(known)[nearest] == truth) & (dmin <= t)
+        return right[is_known].mean(), (dmin > t)[~is_known].mean()
+
+    # the identification threshold is chosen on VAL people, then used on TEST people
+    v = probe_setup(val_people)
+    id_th = max(np.linspace(0.2, 1.6, 141), key=lambda t: sum(open_set(*v, t)))
+    known, truth, nearest, dmin = probe_setup(people)
+    is_known = truth != "Unknown"
+    rank1 = (np.array(known)[nearest] == truth)[is_known].mean()
+    known_acc, unk_acc = open_set(known, truth, nearest, dmin, id_th)
+    print(f"[Identification] gallery {len(known)} people | known probes {is_known.sum()} | unknown probes {(~is_known).sum()}")
     print(f"  rank-1 (no Unknown option): {rank1:.3f}")
+    print(f"  identification threshold (from val): {id_th:.3f}")
     print(f"  known people correctly named (with threshold): {known_acc:.3f}")
     print(f"  strangers correctly labelled Unknown: {unk_acc:.3f}")
 
@@ -153,7 +164,7 @@ def main():
     plt.close()
 
     summary = {"model": args.model, "threshold": th, "verification_acc": float(acc), "auc": float(auc),
-               "rank1": float(rank1), "known_acc": float(known_acc), "unknown_acc": float(unk_acc)}
+               "id_threshold": float(id_th), "gallery": args.gallery, "rank1": float(rank1), "known_acc": float(known_acc), "unknown_acc": float(unk_acc)}
     (OUT / f"test_{tag}.json").write_text(json.dumps(summary, indent=2))
     print("Saved plots and test_%s.json in results/" % tag)
 
