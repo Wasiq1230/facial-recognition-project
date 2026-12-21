@@ -1,0 +1,9 @@
+{
+  "model": "models/semi.pt",
+  "threshold": 0.9599999785423279,
+  "verification_acc": 0.8141666666666667,
+  "auc": 0.908862888888889,
+  "rank1": 0.17698019801980197,
+  "known_acc": 0.17698019801980197,
+  "unknown_acc": 0.0
+}

@@ -1,0 +1,9 @@
+{
+  "model": "models/hard.pt",
+  "threshold": 0.7999999523162842,
+  "verification_acc": 0.8731666666666666,
+  "auc": 0.9456353888888889,
+  "rank1": 0.2871287128712871,
+  "known_acc": 0.2871287128712871,
+  "unknown_acc": 0.0
+}
