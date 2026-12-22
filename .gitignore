@@ -1,8 +1,5 @@
 venv/
 data/
-__pycache__/gallery/
-
-venv/
-data/
 gallery/
 __pycache__/
+*.pyc

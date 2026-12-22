@@ -36,7 +36,8 @@ async def lifespan(app):
     model.eval()
     state["model"] = model
     state["gallery"] = json.loads(GALLERY_PATH.read_text()) if GALLERY_PATH.exists() else {}
-    print(f"Model loaded on {device}, gallery has {len(state['gallery'])} people")
+    settings["threshold"] = round(float(ck["threshold"]), 2)
+    print(f"Model loaded on {device}, threshold {settings['threshold']}, gallery has {len(state['gallery'])} people")
     yield
 
 
@@ -57,11 +58,17 @@ def decode(data):
 
 
 def find_faces(bgr):
-    # detect on a smaller copy (faster), return boxes in original coordinates
-    scale = min(1.0, 640 / bgr.shape[1])
+    # detect on a smaller copy (faster), return boxes clamped to original frame
+    h, w = bgr.shape[:2]
+    scale = min(1.0, 640 / w)
     small = cv2.resize(bgr, None, fx=scale, fy=scale) if scale < 1 else bgr
-    return [(int(x / scale), int(y / scale), int(w / scale), int(h / scale))
-            for x, y, w, h in detect_faces(small)]
+    boxes = []
+    for x, y, bw, bh in detect_faces(small):
+        x1, y1 = max(0, int(x / scale)), max(0, int(y / scale))
+        x2, y2 = min(w, int((x + bw) / scale)), min(h, int((y + bh) / scale))
+        if x2 > x1 and y2 > y1:
+            boxes.append((x1, y1, x2 - x1, y2 - y1))
+    return boxes
 
 
 @torch.no_grad()
