@@ -1,54 +1,157 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Face Recognition</title>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="style.css" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Face Recognition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="style.css" rel="stylesheet">
 </head>
 <body>
-<header><h1>Face Recognition</h1><span id="health">Connecting</span></header>
-<main>
-  <nav aria-label="Mode">
-    <button data-mode="image" class="on">Image</button>
-    <button data-mode="video">Video</button>
-    <button data-mode="webcam">Webcam</button>
-    <button data-mode="enrol">Enrol</button>
-  </nav>
+  <div class="bg-grid" aria-hidden="true"></div>
 
-  <section class="work">
-    <div class="controls">
-      <div data-for="image"><input type="file" id="imageFile" accept="image/*" class="form-control"></div>
-      <div data-for="video" hidden><input type="file" id="videoFile" accept="video/*" class="form-control"></div>
-      <div data-for="webcam" hidden><button id="camStart" class="act">Start camera</button><button id="camStop" class="alt">Stop camera</button></div>
-      <div data-for="enrol" hidden>
-        <input id="name" class="form-control" placeholder="Person’s name">
-        <input type="file" id="enrolFiles" accept="image/*" multiple class="form-control">
-        <button id="enrolFilesBtn" class="act">Enrol photos</button>
-        <button id="enrolCam" class="alt">Capture 8 from camera</button>
+  <header class="topbar reveal" style="--delay:0ms">
+    <div class="brand">
+      <h1 class="visually-hidden">Facescan — Face Recognition</h1>
+      <video
+        class="brand-logo"
+        src="assets/facescan-logo.mp4"
+        width="586"
+        height="104"
+        autoplay
+        loop
+        muted
+        playsinline
+        preload="auto"
+        aria-label="Facescan"
+      ></video>
+    </div>
+
+    <div id="healthWrap" class="status" role="status" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="health">Connecting</span>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="workspace">
+      <div class="mode-bar reveal" style="--delay:60ms">
+        <div class="tab-bar" role="tablist" aria-label="Mode">
+          <span class="tab-indicator" aria-hidden="true"></span>
+          <button type="button" class="tab-btn on" role="tab" aria-selected="true" data-mode="image">Image</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-mode="video">Video</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-mode="webcam">Webcam</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-mode="enrol">Enrol</button>
+        </div>
       </div>
-    </div>
-    <p id="msg" role="status">Choose a photo to identify the faces in it.</p>
-    <div class="stage">
-      <div class="media"><img id="img" alt="Selected photo" hidden><video id="vid" playsinline muted hidden></video><canvas id="over"></canvas></div>
-    </div>
-  </section>
 
-  <aside>
-    <h2>Faces in view</h2>
-    <ul id="faces"><li class="empty">No faces yet</li></ul>
-    <dl><div><dt>Latency</dt><dd id="lat">–</dd></div><div><dt>FPS</dt><dd id="fps">–</dd></div></dl>
-    <h2>Settings</h2>
-    <label for="th">Match threshold <output id="thOut"></output></label>
-    <input type="range" id="th" class="form-range" min="0.2" max="1.4" step="0.05">
-    <label for="skip">Run model every <output id="skipOut"></output> frames</label>
-    <input type="range" id="skip" class="form-range" min="1" max="8" step="1">
-    <h2>Gallery</h2>
-    <ul id="gallery"></ul>
-  </aside>
-</main>
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="app.js"></script>
+      <div class="controls reveal" style="--delay:120ms">
+        <div class="control-group panel-enter" data-for="image">
+          <input type="file" id="imageFile" accept="image/*" class="form-control field" aria-label="Choose an image">
+        </div>
+
+        <div class="control-group" data-for="video" hidden>
+          <input type="file" id="videoFile" accept="video/*" class="form-control field" aria-label="Choose a video">
+        </div>
+
+        <div class="control-group" data-for="webcam" hidden>
+          <button type="button" id="camStart" class="btn-mono">Start camera</button>
+          <button type="button" id="camStop" class="btn-ghost">Stop</button>
+        </div>
+
+        <div class="control-group" data-for="enrol" hidden>
+          <input id="name" class="form-control field" placeholder="Person name" autocomplete="off" aria-label="Person name">
+          <input type="file" id="enrolFiles" accept="image/*" multiple class="form-control field" aria-label="Choose enrolment photos">
+          <button type="button" id="enrolFilesBtn" class="btn-mono">Enrol photos</button>
+          <button type="button" id="enrolCam" class="btn-ghost">Capture 8</button>
+        </div>
+
+        <p id="msg" class="status-line" role="status" aria-live="polite">Choose a photo to identify the faces in it.</p>
+      </div>
+
+      <div id="stage" class="stage reveal" style="--delay:180ms">
+        <div class="stage-empty" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25">
+            <path d="M4 8V5a1 1 0 0 1 1-1h3"/>
+            <path d="M20 8V5a1 1 0 0 0-1-1h-3"/>
+            <path d="M4 16v3a1 1 0 0 0 1 1h3"/>
+            <path d="M20 16v3a1 1 0 0 1-1 1h-3"/>
+            <path d="M8 12h8"/>
+          </svg>
+          <span>Waiting for input</span>
+        </div>
+
+        <div class="scan-beam" aria-hidden="true"></div>
+
+        <div class="media">
+          <img id="img" alt="Selected photo" hidden>
+          <video id="vid" playsinline muted hidden></video>
+          <canvas id="over"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <aside class="rail reveal" style="--delay:150ms">
+      <div class="rail-block">
+        <h2 class="rail-title">Faces in view</h2>
+        <ul id="faces" class="face-list">
+          <li class="empty">No faces in view</li>
+        </ul>
+      </div>
+
+      <div class="rail-block">
+        <h2 class="rail-title">Performance</h2>
+        <dl class="metrics">
+          <div class="metric-card">
+            <dt>Latency</dt>
+            <dd id="lat" class="metric-val">–</dd>
+          </div>
+          <div class="metric-card">
+            <dt>FPS</dt>
+            <dd id="fps" class="metric-val">–</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="rail-block">
+        <h2 class="rail-title">Settings</h2>
+        <div class="range-group">
+          <div class="range-head">
+            <label for="th">Match threshold</label>
+            <output id="thOut" for="th" class="mono-val">–</output>
+          </div>
+          <input type="range" id="th" class="mono-range" min="0.2" max="1.4" step="0.05">
+          <div class="range-ticks" aria-hidden="true">
+            <span>0.2</span><span>0.8</span><span>1.4</span>
+          </div>
+        </div>
+
+        <div class="range-group">
+          <div class="range-head">
+            <label for="skip">Frame interval</label>
+            <output id="skipOut" for="skip" class="mono-val">–</output>
+          </div>
+          <input type="range" id="skip" class="mono-range" min="1" max="8" step="1">
+          <div class="range-ticks" aria-hidden="true">
+            <span>1</span><span>4</span><span>8</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rail-block rail-gallery">
+        <div class="rail-head">
+          <h2 class="rail-title">Gallery</h2>
+          <span id="galCount" class="mono-val">0</span>
+        </div>
+        <ul id="gallery" class="gallery-list"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
