@@ -6,11 +6,12 @@ detector = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalfac
 
 
 def detect_faces(bgr):
-    gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
-    # strict settings first (same as when the training faces were cropped)
-    boxes = detector.detectMultiScale(gray, 1.1, 5, minSize=(60, 60))
-    if len(boxes) == 0:  # nothing found: try again, more tolerant
-        boxes = detector.detectMultiScale(cv2.equalizeHist(gray), 1.1, 4, minSize=(50, 50))
+    gray = cv2.equalizeHist(cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY))
+    side = max(60, min(gray.shape) // 8)  # ignore tiny false boxes
+    for neighbors in (5, 3):  # strict first, then tolerant
+        boxes = detector.detectMultiScale(gray, 1.1, neighbors, minSize=(side, side))
+        if len(boxes) > 0:
+            break
     return boxes
 
 
