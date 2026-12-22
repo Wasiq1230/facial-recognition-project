@@ -1,0 +1,11 @@
+{
+  "model": "models\\easy.pt",
+  "threshold": 0.14999999105930328,
+  "verification_acc": 0.7195,
+  "auc": 0.7920398888888888,
+  "id_threshold": 0.2,
+  "gallery": 2,
+  "rank1": 0.09172661870503597,
+  "known_acc": 0.09172661870503597,
+  "unknown_acc": 0.0
+}
