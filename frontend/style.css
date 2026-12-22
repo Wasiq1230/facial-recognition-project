@@ -1,0 +1,32 @@
+:root{--ink:#000;--paper:#fff;--mute:#666;--rule:#d4d4d4}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Archivo,Arial,sans-serif}
+[hidden]{display:none!important}
+header{display:flex;justify-content:space-between;align-items:end;padding:20px 24px;background:var(--ink);color:var(--paper)}
+h1{margin:0;font-size:2rem;font-weight:800;font-stretch:125%;letter-spacing:-.02em}
+main{display:grid;grid-template-columns:150px minmax(0,1fr) 300px;min-height:calc(100vh - 88px)}
+nav{display:flex;flex-direction:column;border-right:1px solid var(--ink)}
+nav button{border:0;border-bottom:1px solid var(--ink);background:none;padding:18px;text-align:left;font-weight:600}
+nav button.on{background:var(--ink);color:var(--paper)}
+.work{padding:24px}
+.controls>div{display:flex;flex-wrap:wrap;gap:8px}
+.controls .form-control{width:auto;flex:1 1 220px}
+.form-control,.form-control:focus{border-radius:0;border-color:var(--ink);box-shadow:none}
+.act,.alt{border:1px solid var(--ink);padding:8px 18px;font-weight:600;background:var(--ink);color:var(--paper)}
+.alt{background:var(--paper);color:var(--ink)}
+button:disabled{opacity:.4}
+:focus-visible{outline:3px solid var(--ink)!important;outline-offset:2px}
+#msg{margin:12px 0;color:var(--mute)}
+.stage{background:var(--ink);min-height:420px;display:flex;align-items:center;justify-content:center;padding:16px}
+.media{position:relative;line-height:0}
+.media img,.media video{max-width:100%;max-height:65vh}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+aside{border-left:1px solid var(--ink);padding:24px}
+h2{font-size:1rem;font-weight:800;border-bottom:2px solid var(--ink);padding-bottom:6px;margin:0 0 12px}
+ul{list-style:none;padding:0;margin:0 0 24px}
+li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.empty{color:var(--mute)}
+li button{border:0;background:none;text-decoration:underline}
+dl{display:flex;margin-bottom:28px}dl div{flex:1}
+dt{font-weight:400;color:var(--mute)}dd{font-size:1.8rem;font-weight:800;margin:0;font-variant-numeric:tabular-nums}
+.form-range{filter:grayscale(1) brightness(0);margin-bottom:12px}
+@media(max-width:900px){main{grid-template-columns:1fr}nav{flex-direction:row}nav button{flex:1;padding:12px;text-align:center}aside{border-left:0;border-top:1px solid var(--ink)}}

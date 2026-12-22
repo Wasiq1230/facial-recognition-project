@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Face Recognition</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+<header><h1>Face Recognition</h1><span id="health">Connecting</span></header>
+<main>
+  <nav aria-label="Mode">
+    <button data-mode="image" class="on">Image</button>
+    <button data-mode="video">Video</button>
+    <button data-mode="webcam">Webcam</button>
+    <button data-mode="enrol">Enrol</button>
+  </nav>
+
+  <section class="work">
+    <div class="controls">
+      <div data-for="image"><input type="file" id="imageFile" accept="image/*" class="form-control"></div>
+      <div data-for="video" hidden><input type="file" id="videoFile" accept="video/*" class="form-control"></div>
+      <div data-for="webcam" hidden><button id="camStart" class="act">Start camera</button><button id="camStop" class="alt">Stop camera</button></div>
+      <div data-for="enrol" hidden>
+        <input id="name" class="form-control" placeholder="Person’s name">
+        <input type="file" id="enrolFiles" accept="image/*" multiple class="form-control">
+        <button id="enrolFilesBtn" class="act">Enrol photos</button>
+        <button id="enrolCam" class="alt">Capture 8 from camera</button>
+      </div>
+    </div>
+    <p id="msg" role="status">Choose a photo to identify the faces in it.</p>
+    <div class="stage">
+      <div class="media"><img id="img" alt="Selected photo" hidden><video id="vid" playsinline muted hidden></video><canvas id="over"></canvas></div>
+    </div>
+  </section>
+
+  <aside>
+    <h2>Faces in view</h2>
+    <ul id="faces"><li class="empty">No faces yet</li></ul>
+    <dl><div><dt>Latency</dt><dd id="lat">–</dd></div><div><dt>FPS</dt><dd id="fps">–</dd></div></dl>
+    <h2>Settings</h2>
+    <label for="th">Match threshold <output id="thOut"></output></label>
+    <input type="range" id="th" class="form-range" min="0.2" max="1.4" step="0.05">
+    <label for="skip">Run model every <output id="skipOut"></output> frames</label>
+    <input type="range" id="skip" class="form-range" min="1" max="8" step="1">
+    <h2>Gallery</h2>
+    <ul id="gallery"></ul>
+  </aside>
+</main>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
