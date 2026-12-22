@@ -7,7 +7,11 @@ detector = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalfac
 
 def detect_faces(bgr):
     gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
-    return detector.detectMultiScale(gray, 1.1, 5, minSize=(60, 60))
+    # strict settings first (same as when the training faces were cropped)
+    boxes = detector.detectMultiScale(gray, 1.1, 5, minSize=(60, 60))
+    if len(boxes) == 0:  # nothing found: try again, more tolerant
+        boxes = detector.detectMultiScale(cv2.equalizeHist(gray), 1.1, 4, minSize=(50, 50))
+    return boxes
 
 
 def to_tensor(face_bgr):
