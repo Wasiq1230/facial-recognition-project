@@ -8,7 +8,7 @@ detector = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalfac
 def detect_faces(bgr):
     gray = cv2.equalizeHist(cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY))
     side = max(60, min(gray.shape) // 8)  # ignore tiny false boxes
-    for neighbors in (5, 3):  # strict first, then tolerant
+    for neighbors in (5,):  # strict only, avoids false boxes
         boxes = detector.detectMultiScale(gray, 1.1, neighbors, minSize=(side, side))
         if len(boxes) > 0:
             break
